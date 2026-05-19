@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Brew & Bean | Artisanal Coffee House</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;700;900&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/history@5/umd/history.development.js"></script>
+    <script src="https://unpkg.com/react-router@6.3.0/umd/react-router.development.js"></script>
+    <script src="https://unpkg.com/react-router-dom@6.3.0/umd/react-router-dom.development.js"></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#4A3728",
+              "secondary": "#BC8F6F",
+              "accent": "#6B705C",
+              "surface": "#FDFCF0",
+              "background": "#FDFBF7",
+              "coffee-light": "#FAEDCD",
+              "coffee-cream": "#FEFAE0"
+            },
+            fontFamily: {
+              "headline": ["Fraunces", "serif"],
+              "body": ["Montserrat", "sans-serif"]
+            },
+            borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "2rem", "full": "9999px"},
+            animation: {
+              'fade-in': 'fadeIn 0.8s ease-out forwards',
+              'slide-up': 'slideUp 0.6s ease-out forwards',
+            },
+            keyframes: {
+              fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+              slideUp: { '0%': { opacity: '0', transform: 'translateY(20px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+            }
+          },
+        },
+      }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;400;700&family=Montserrat:wght@300;400;500;600&display=swap');
+        
+        html { scroll-behavior: smooth; }
+        body { background-color: #FDFBF7; color: #4A3728; }
+        .glass-nav { background: rgba(253, 251, 247, 0.7); backdrop-filter: blur(12px); }
+        .hero-gradient { background: linear-gradient(135deg, #FDFBF7 0%, #FAEDCD 100%); }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #BC8F6F; border-radius: 10px; }
+    </style>
+</head>
+<body class="font-body">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+        const { createRoot } = ReactDOM;
+        const { MemoryRouter, Routes, Route, Link, useNavigate, useLocation } = ReactRouterDOM;
+
+        // --- Mock Data ---
+        const MENU_DATA = [
+            { 
+                id: 1, 
+                category: 'Coffee', 
+                name: "Maple Pecan Latte", 
+                desc: "Velvety espresso with nutty sweetness and steamed milk.", 
+                price: 5.50, 
+                img: "https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&q=80&w=600" 
+            },
+            { 
+                id: 2, 
+                category: 'Coffee', 
+                name: "Cloud Cold Brew", 
+                desc: "Slow-dripped 12-hour brew topped with creamy cold foam.", 
+                price: 4.75, 
+                img: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&q=80&w=600" 
+            },
+            { 
+                id: 3, 
+                category: 'Coffee', 
+                name: "Oat Flat White", 
+                desc: "Precision pulled double shots with silky micro-foam oat milk.", 
+                price: 4.50, 
+                img: "https://images.unsplash.com/photo-1570968915860-54d5c301fa9f?auto=format&fit=crop&q=80&w=600" 
+            },
+            { 
+                id: 7, 
+                category: 'Coffee', 
+                name: "Spanish Cortado", 
+                desc: "Equal parts espresso and warm milk for a balanced, intense flavor.", 
+                price: 4.25, 
+                img: "https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?auto=format&fit=crop&q=80&w=600" 
+            },
+            { 
+                id: 8, 
+                category: 'Coffee', 
+                name: "Salted Caramel Macchiato", 
+                desc: "Freshly steamed milk with vanilla-flavored syrup marked with espresso.", 
+                price: 5.75, 
+                img: "https://images.unsplash.com/photo-1485808191679-5f86510681a2?auto=format&fit=crop&q=80&w=600" 
+            },
+            { 
+                id: 9, 
+                category: 'Coffee', 
+                name: "Nitro Draft Latte", 
+                desc: "Our signature cold brew infused with nitrogen for a silky texture.", 
+                price: 5.25, 
+                img: "https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&q=80&w=600" 
+            },
+            { 
+                id: 10, 
+                category: 'Coffee', 
+                name: "Rosemary Honey Latte", 
+                desc: "A unique floral blend of wild honey and fresh rosemary sprigs.", 
+                price: 5.95, 
+                img: "https://images.unsplash.com/photo-1534040385115-33dcb3acba5b?auto=format&fit=crop&q=80&w=600" 
+            },
+            { 
+                id: 11, 
+                category: 'Coffee', 
+                name: "Turkish Sand Coffee", 
+                desc: "Finely ground beans brewed in a copper cezve over hot sand.", 
+                price: 6.50, 
+                img: "https://images.unsplash.com/photo-1578314675249-a6910f80cc4e?auto=format&fit=crop&q=80&w=600" 
+            },
+            { 
+                id: 12, 
+                category: 'Coffee', 
+                name: "Affogato Al Café", 
+                desc: "Two shots of espresso poured over a scoop of vanilla bean gelato.", 
+                price: 7.00, 
+                img: "https://images.unsplash.com/photo-1594631252845-29fc4cc8cde9?auto=format&fit=crop&q=80&w=600" 
+            },
+            { 
+                id: 13, 
+                category: 'Coffee', 
+                name: "Kyoto Style Drip", 
+                desc: "24-hour slow drip coffee known for its clarity and complexity.", 
+                price: 6.25, 
+                img: "https://images.unsplash.com/photo-1512568400610-62da28bc8a13?auto=format&fit=crop&q=80&w=600" 
+            },
+            { 
+                id: 4, 
+                category: 'Cold Drinks', 
+                name: "Hibiscus Iced Tea", 
+                desc: "Refreshing herbal infusion with a hint of citrus.", 
+                price: 4.25, 
+                img: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&q=80&w=600" 
+            },
+            { 
+                id: 5, 
+                category: 'Snacks', 
+                name: "Butter Croissant", 
+                desc: "Flaky, golden-brown pastry made with French butter.", 
+                price: 3.75, 
+                img: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&q=80&w=600" 
+            },
+            { 
+                id: 14, 
+                category: 'Snacks', 
+                name: "Avocado Sourdough", 
+                desc: "Smashed avocado with chili flakes and radish on toasted sourdough.", 
+                price: 9.50, 
+                img: "https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&q=80&w=600" 
+            },
+            { 
+                id: 15, 
+                category: 'Snacks', 
+                name: "Almond Twice-Baked", 
+                desc: "Fragrant almond frangipane filled croissant topped with toasted flakes.", 
+                price: 4.50, 
+                img: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&q=80&w=600" 
+            },
+            { 
+                id: 16, 
+                category: 'Snacks', 
+                name: "Spinach & Feta Swirl", 
+                desc: "Savory pastry filled with sautéed spinach and tangy Greek feta.", 
+                price: 4.25, 
+                img: "https://images.unsplash.com/photo-1623334834418-48dc7303f90b?auto=format&fit=crop&q=80&w=600" 
+            },
+            { 
+                id: 17, 
+                category: 'Snacks', 
+                name: "Quinoa Energy Bowl", 
+                desc: "Superfood mix with berries, nuts, and a drizzle of agave syrup.", 
+                price: 8.75, 
+                img: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&q=80&w=600" 
+            },
+            { 
+                id: 18, 
+                category: 'Snacks', 
+                name: "Smoked Salmon Bagel", 
+                desc: "Everything bagel with cream cheese, capers, and premium lox.", 
+                price: 11.25, 
+                img: "https://images.unsplash.com/photo-1510629954389-c1e0da47d414?auto=format&fit=crop&q=80&w=600" 
+            },
+            { 
+                id: 19, 
+                category: 'Snacks', 
+                name: "Greek Yogurt Parfait", 
+                desc: "Thick yogurt with house-made granola and seasonal fruit compote.", 
+                price: 6.50, 
+                img: "https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&q=80&w=600" 
+            },
+            { 
+                id: 20, 
+                category: 'Snacks', 
+                name: "Truffle Grilled Cheese", 
+                desc: "Aged cheddar and gruyère with a hint of white truffle oil.", 
+                price: 10.50, 
+                img: "https://images.unsplash.com/photo-1528733918455-5a59687cedf0?auto=format&fit=crop&q=80&w=600" 
+            },
+            { 
+                id: 6, 
+                category: 'Desserts', 
+                name: "Espresso Brownie", 
+                desc: "Rich dark chocolate brownie infused with our signature roast.", 
+                price: 4.00, 
+                img: "https://images.unsplash.com/photo-1564921434112-64d74058999c?auto=format&fit=crop&q=80&w=600" 
+            }
+        ];
+
+        // --- Components ---
+
+        const SideNavBar = () => {
+            const location = useLocation();
+            const navigate = useNavigate();
+            const activeClass = "text-primary bg-coffee-light/40 rounded-full px-6 py-3 flex items-center gap-3 font-headline text-sm font-bold transition-all";
+            const inactiveClass = "text-primary/60 hover:text-primary rounded-full px-6 py-3 flex items-center gap-3 font-headline text-sm font-medium transition-all duration-300";
+
+            return (
+                <aside class="hidden md:flex fixed left-0 top-0 h-screen w-72 bg-background flex flex-col py-12 z-50 border-r border-primary/5">
+                    <div class="px-10 mb-16">
+                        <h1 class="font-headline font-bold text-primary text-3xl tracking-tight leading-none">Brew <span class="text-secondary">&</span> Bean</h1>
+                        <p class="font-body text-[10px] font-medium tracking-[0.3em] text-primary/40 uppercase mt-2">Artisanal Coffee House</p>
+                    </div>
+                    <nav class="flex-1 space-y-4 px-6">
+                        <Link to="/" class={location.pathname === "/" ? activeClass : inactiveClass}>
+                            <span class="material-symbols-outlined text-lg">home</span>
+                            <span>Explore</span>
+                        </Link>
+                        <Link to="/menu" class={location.pathname === "/menu" ? activeClass : inactiveClass}>
+                            <span class="material-symbols-outlined text-lg">restaurant_menu</span>
+                            <span>Menu</span>
+                        </Link>
+                        <Link to="/map" class={location.pathname === "/map" ? activeClass : inactiveClass}>
+                            <span class="material-symbols-outlined text-lg">near_me</span>
+                            <span>Visit Us</span>
+                        </Link>
+                        <Link to="/profile" class={location.pathname === "/profile" ? activeClass : inactiveClass}>
+                            <span class="material-symbols-outlined text-lg">person</span>
+                            <span>Account</span>
+                        </Link>
+                    </nav>
+                    <div class="px-8 mt-auto">
+                        <button onClick={() => navigate('/order')} class="w-full py-4 rounded-full bg-primary text-white font-headline font-bold text-sm tracking-wide flex items-center justify-center gap-2 hover:bg-secondary transition-all transform hover:scale-[1.02]">
+                            Order Pickup
+                        </button>
+                    </div>
+                </aside>
+            );
+        };
+
+        const TopAppBar = ({ title }) => {
+            return (
+                <header class="fixed top-0 right-0 left-0 md:left-72 h-24 glass-nav z-40 px-10 flex justify-end items-center">
+                    <div class="flex items-center gap-8">
+                        <div class="w-12 h-12 rounded-full overflow-hidden border-2 border-primary/10 hover:border-secondary transition-colors cursor-pointer">
+                            <img class="w-full h-full object-cover" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=100"/>
+                        </div>
+                    </div>
+                </header>
+            );
+        };
+
+        const MobileNav = () => {
+            const location = useLocation();
+            const getIconStyle = (path) => ({ fontVariationSettings: location.pathname === path ? "'FILL' 1" : "'FILL' 0" });
+            const getLabelClass = (path) => location.pathname === path ? "text-primary font-bold" : "text-slate-400";
+
+            return (
+                <nav class="md:hidden fixed bottom-0 w-full z-40 bg-white/90 backdrop-blur-lg flex justify-around items-center py-4 px-2 rounded-t-[2rem] shadow-[0_-10px_30px_rgba(0,0,0,0.05)]">
+                    <Link to="/" class={`flex flex-col items-center gap-1 ${getLabelClass('/')}`}>
+                        <span class="material-symbols-outlined text-2xl" style={getIconStyle('/')}>home</span>
+                        <span class="text-[10px]">Home</span>
+                    </Link>
+                    <Link to="/map" class={`flex flex-col items-center gap-1 ${getLabelClass('/map')}`}>
+                        <span class="material-symbols-outlined text-2xl" style={getIconStyle('/map')}>map</span>
+                        <span class="text-[10px]">Map</span>
+                    </Link>
+                    <Link to="/order" class="relative -top-6">
+                        <div class="w-14 h-14 bg-primary text-white rounded-full flex items-center justify-center shadow-lg border-4 border-white">
+                            <span class="material-symbols-outlined text-2xl" style={{fontVariationSettings: "'FILL' 1"}}>coffee</span>
+                        </div>
+                    </Link>
+                    <Link to="/bookings" class={`flex flex-col items-center gap-1 ${getLabelClass('/bookings')}`}>
+                        <span class="material-symbols-outlined text-2xl" style={getIconStyle('/bookings')}>calendar_today</span>
+                        <span class="text-[10px]">Bookings</span>
+                    </Link>
+                    <Link to="/profile" class={`flex flex-col items-center gap-1 ${getLabelClass('/profile')}`}>
+                        <span class="material-symbols-outlined text-2xl" style={getIconStyle('/profile')}>person</span>
+                        <span class="text-[10px]">Profile</span>
+                    </Link>
+                </nav>
+            );
+        };
+
+        // --- Screens ---
+
+        const HomePage = () => {
+            const navigate = useNavigate();
+            const [activeTab, setActiveTab] = useState('Coffee');
+
+            const placeOrder = (item) => {
+                const newOrder = {
+                    id: Math.random().toString(36).substr(2, 9),
+                    name: item.name,
+                    price: item.price,
+                    quantity: 1,
+                    timestamp: new Date().toLocaleString(),
+                    status: "Preparing"
+                };
+                const orders = JSON.parse(localStorage.getItem('coffee_orders') || '[]');
+                localStorage.setItem('coffee_orders', JSON.stringify([newOrder, ...orders]));
+                alert("Order placed successfully ☕");
+            };
+            
+            return (
+                <div class="md:ml-72 min-h-screen pb-32 animate-fade-in">
+                    <TopAppBar />
+                    
+                    {/* Hero Section */}
+                    <section class="pt-40 px-10 pb-20 hero-gradient relative overflow-hidden">
+                        <div class="max-w-4xl relative z-10">
+                            <h2 class="font-headline text-7xl md:text-8xl font-bold text-primary tracking-tight leading-[1.1] animate-slide-up">
+                                Brewed to <br/>
+                                <span class="text-secondary italic">Perfection.</span>
+                            </h2>
+                            <p class="mt-8 text-primary/70 font-body text-xl max-w-xl leading-relaxed animate-slide-up" style={{animationDelay: '0.2s'}}>
+                                A quiet sanctuary for the modern coffee enthusiast. Experience artisanal roasting in a minimalist atmosphere.
+                            </p>
+                            <div class="mt-12 flex gap-6 animate-slide-up" style={{animationDelay: '0.4s'}}>
+                                <button onClick={() => navigate('/order')} class="px-10 py-5 bg-primary text-white font-headline font-bold rounded-full hover:bg-secondary transition-all transform hover:scale-105 shadow-xl">Order Now</button>
+                                <button onClick={() => navigate('/menu')} class="px-10 py-5 border border-primary text-primary font-headline font-bold rounded-full hover:bg-primary hover:text-white transition-all transform hover:scale-105">Explore Menu</button>
+                            </div>
+                        </div>
+                        <div class="absolute right-0 top-1/2 -translate-y-1/2 w-1/3 h-full hidden lg:block">
+                            <div class="w-full h-[120%] bg-coffee-cream rounded-[100px] rotate-12 blur-3xl opacity-30"></div>
+                        </div>
+                    </section>
+
+                    <div class="px-10 max-w-7xl mx-auto mt-24 space-y-32">
+                        {/* Featured Products */}
+                        <section>
+                            <div class="flex flex-col md:flex-row justify-between items-end gap-6 mb-12">
+                                <div>
+                                    <span class="text-xs font-bold uppercase tracking-[0.3em] text-secondary mb-3 block">Selected for you</span>
+                                    <h3 class="font-headline text-4xl font-bold text-primary">Seasonal Highlights</h3>
+                                </div>
+                                <button onClick={() => navigate('/menu')} class="text-primary font-bold text-sm border-b-2 border-secondary pb-1">View Full Menu</button>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                                {[
+                                    { name: "Maple Pecan Latte", desc: "Velvety espresso with nutty sweetness", price: 5.50, img: "https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&q=80&w=600" },
+                                    { name: "Cloud Cold Brew", desc: "Slow-dripped brew with creamy foam", price: 4.75, img: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&q=80&w=600" },
+                                    { name: "Oat Flat White", desc: "Precision pulled shots with oat silk", price: 4.50, img: "https://images.unsplash.com/photo-1570968915860-54d5c301fa9f?auto=format&fit=crop&q=80&w=600" }
+                                ].map((item, i) => (
+                                    <div key={i} class="group bg-white rounded-3xl overflow-hidden hover:shadow-[0_20px_50px_rgba(74,55,40,0.1)] transition-all duration-500 transform hover:-translate-y-2">
+                                        <div class="aspect-[4/5] overflow-hidden">
+                                            <img src={item.img} class="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700"/>
+                                        </div>
+                                        <div class="p-8">
+                                            <h4 class="font-headline font-bold text-2xl text-primary">{item.name}</h4>
+                                            <p class="text-primary/60 text-sm mt-2 mb-6">{item.desc}</p>
+                                            <div class="flex justify-between items-center">
+                                                <span class="text-xl font-headline font-bold text-secondary">${item.price.toFixed(2)}</span>
+                                                <button 
+                                                    onClick={() => placeOrder(item)}
+                                                    class="px-6 py-3 bg-primary text-white font-bold text-xs rounded-full hover:bg-secondary transition-all transform active:scale-95"
+                                                >
+                                                    Order Now
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </section>
+
+                        {/* About Section */}
+                        <section class="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+                            <div class="relative">
+                                <div class="rounded-[40px] overflow-hidden shadow-2xl">
+                                    <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&q=80&w=800" class="w-full aspect-[4/5] object-cover"/>
+                                </div>
+                                <div class="absolute -bottom-10 -right-10 w-64 h-64 bg-secondary rounded-full flex items-center justify-center p-10 text-white text-center">
+                                    <p class="font-headline font-bold text-lg">Roasted Fresh in Downtown Since 2012</p>
+                                </div>
+                            </div>
+                            <div class="space-y-8">
+                                <span class="text-xs font-bold uppercase tracking-[0.3em] text-secondary">Our Philosophy</span>
+                                <h3 class="font-headline text-5xl font-bold text-primary leading-tight">Crafting stillness in every cup.</h3>
+                                <p class="text-primary/70 text-lg leading-relaxed">
+                                    At Brew & Bean, we believe coffee is more than a caffeine fix. It's a ritual, a moment of pause in a fast-moving world. We source our beans ethically from sustainable farms and roast them with obsessive precision.
+                                </p>
+                                <div class="grid grid-cols-3 gap-4 pt-4">
+                                    <div class="text-center">
+                                        <div class="w-16 h-16 bg-coffee-light rounded-2xl flex items-center justify-center mx-auto mb-4 text-primary">
+                                            <span class="material-symbols-outlined">eco</span>
+                                        </div>
+                                        <span class="text-[10px] font-bold uppercase tracking-wider">Ethical</span>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="w-16 h-16 bg-coffee-light rounded-2xl flex items-center justify-center mx-auto mb-4 text-primary">
+                                            <span class="material-symbols-outlined">local_fire_department</span>
+                                        </div>
+                                        <span class="text-[10px] font-bold uppercase tracking-wider">Roasted</span>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="w-16 h-16 bg-coffee-light rounded-2xl flex items-center justify-center mx-auto mb-4 text-primary">
+                                            <span class="material-symbols-outlined">water_drop</span>
+                                        </div>
+                                        <span class="text-[10px] font-bold uppercase tracking-wider">Filtered</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        {/* Menu Preview / Tabs */}
+                        <section class="bg-coffee-cream/50 rounded-[60px] p-16">
+                            <div class="text-center mb-16">
+                                <h3 class="font-headline text-4xl font-bold text-primary mb-12">The Daily Menu</h3>
+                                <div class="flex justify-center gap-4 bg-white/50 backdrop-blur p-2 rounded-full w-fit mx-auto border border-primary/5">
+                                    {['Coffee', 'Snacks', 'Desserts'].map(tab => (
+                                        <button 
+                                            key={tab}
+                                            onClick={() => setActiveTab(tab)}
+                                            class={`px-8 py-3 rounded-full font-headline font-bold text-sm transition-all ${activeTab === tab ? 'bg-primary text-white shadow-lg' : 'text-primary/40 hover:text-primary'}`}
+                                        >
+                                            {tab}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-8 max-w-5xl mx-auto">
+                                {MENU_DATA.filter(item => item.category === activeTab).slice(0, 6).map(item => (
+                                    <div key={item.id} class="flex justify-between items-center border-b border-primary/10 pb-6 hover:translate-x-2 transition-transform cursor-pointer group">
+                                        <div class="pr-4">
+                                            <h5 class="font-headline font-bold text-xl text-primary group-hover:text-secondary transition-colors">{item.name}</h5>
+                                            <p class="text-primary/40 text-sm line-clamp-1">{item.desc}</p>
+                                        </div>
+                                        <span class="font-headline font-bold text-primary whitespace-nowrap">${item.price.toFixed(2)}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </section>
+
+                        {/* Footer */}
+                        <footer class="pt-32 pb-16 border-t border-primary/5">
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-20">
+                                <div class="col-span-1 md:col-span-2">
+                                    <h1 class="font-headline font-bold text-4xl text-primary mb-6">Brew & Bean</h1>
+                                    <p class="text-primary/60 max-w-sm">Join our newsletter for coffee guides and secret menu access.</p>
+                                    <div class="mt-8 flex max-w-md">
+                                        <input type="email" placeholder="Your email" class="flex-1 bg-primary/5 border-none rounded-l-full px-6 text-sm focus:ring-1 ring-primary/20"/>
+                                        <button class="bg-primary text-white px-8 py-4 rounded-r-full font-bold text-xs uppercase tracking-widest">Join</button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h6 class="font-headline font-bold text-lg mb-6">Visit Us</h6>
+                                    <p class="text-primary/60 text-sm leading-relaxed">
+                                        124 Brew Street, Creative Quarter<br/>
+                                        Downtown, 90210<br/>
+                                        Daily 7:00 AM — 9:00 PM
+                                    </p>
+                                </div>
+                                <div>
+                                    <h6 class="font-headline font-bold text-lg mb-6">Social</h6>
+                                    <div class="flex gap-4">
+                                        <div class="w-10 h-10 rounded-full border border-primary/10 flex items-center justify-center hover:bg-primary hover:text-white transition-all cursor-pointer">
+                                            <span class="material-symbols-outlined text-sm">public</span>
+                                        </div>
+                                        <div class="w-10 h-10 rounded-full border border-primary/10 flex items-center justify-center hover:bg-primary hover:text-white transition-all cursor-pointer">
+                                            <span class="material-symbols-outlined text-sm">alternate_email</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </footer>
+                    </div>
+                </div>
+            );
+        };
+
+        const MapPage = () => {
+            return (
+                <div class="relative h-screen w-full md:pl-64 flex flex-col">
+                    <TopAppBar />
+                    <div class="flex-1 bg-stone-100 flex items-center justify-center relative overflow-hidden">
+                        <img class="w-full h-full object-cover opacity-40 grayscale" src="https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?auto=format&fit=crop&q=80&w=2000"/>
+                        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+                            <div class="w-10 h-10 bg-primary text-white rounded-full flex items-center justify-center shadow-lg animate-bounce">
+                                <span class="material-symbols-outlined">location_on</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-8 bg-white border-t border-stone-200">
+                        <div class="max-w-4xl mx-auto flex flex-col md:flex-row gap-6 items-center">
+                            <div class="w-20 h-20 bg-stone-100 rounded-xl overflow-hidden flex-shrink-0">
+                                <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&q=80&w=200" class="w-full h-full object-cover"/>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="font-headline font-bold text-xl text-primary">Downtown Roastery</h3>
+                                <p class="text-stone-500 text-sm">124 Brew Street, Creative Quarter</p>
+                                <p class="text-secondary font-bold text-xs mt-1">Open until 9:00 PM</p>
+                            </div>
+                            <div class="flex gap-3">
+                                <button class="px-6 py-3 bg-primary text-white font-bold rounded-xl">Order Here</button>
+                                <button class="p-3 border border-stone-200 rounded-xl"><span class="material-symbols-outlined">directions</span></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const BookingsPage = () => {
+            const [orders, setOrders] = useState([]);
+
+            useEffect(() => {
+                const saved = JSON.parse(localStorage.getItem('coffee_orders') || '[]');
+                setOrders(saved);
+            }, []);
+
+            return (
+                <div class="md:ml-64 pt-24 px-12 pb-20 min-h-screen bg-background">
+                    <TopAppBar />
+                    <header class="mb-12">
+                        <h1 class="font-headline font-black text-5xl text-primary mb-2 tracking-tight">Order History</h1>
+                        <p class="text-stone-500 font-body text-lg">Your caffeine journey at Brew & Bean.</p>
+                    </header>
+                    
+                    {orders.length === 0 ? (
+                        <div class="bg-white rounded-[2rem] p-12 text-center border border-primary/5">
+                            <span class="material-symbols-outlined text-6xl text-primary/10 mb-4">coffee</span>
+                            <p class="text-primary/40 font-bold">No orders yet. Ready for your first cup?</p>
+                        </div>
+                    ) : (
+                        <div class="grid grid-cols-1 gap-6 max-w-4xl">
+                            {orders.map(order => (
+                                <div key={order.id} class="bg-white rounded-2xl p-6 shadow-sm border border-stone-100 flex items-center gap-6">
+                                    <div class="w-16 h-16 rounded-xl bg-coffee-light/40 flex items-center justify-center text-primary">
+                                        <span class="material-symbols-outlined text-3xl">coffee</span>
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="flex justify-between items-start">
+                                            <h4 class="font-headline font-bold text-lg">{order.name}</h4>
+                                            <span class="text-xs font-bold bg-secondary/10 text-secondary px-3 py-1 rounded-full">{order.status}</span>
+                                        </div>
+                                        <p class="text-stone-500 text-xs mt-1">{order.timestamp} • {order.quantity} unit(s)</p>
+                                        <p class="font-bold text-primary mt-2">${(order.price * order.quantity).toFixed(2)}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const ProfilePage = () => {
+            const [isEditing, setIsEditing] = useState(false);
+            const [profile, setProfile] = useState({
+                name: "James Miller",
+                email: "james.miller@coffee.com",
+                phone: "+1 (555) 012-3456",
+                bio: "Art enthusiast and coffee connoisseur. Always looking for the perfect medium roast.",
+                avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=300"
+            });
+
+            const [tempProfile, setTempProfile] = useState({...profile});
+
+            const handleSave = () => {
+                setProfile(tempProfile);
+                setIsEditing(false);
+            };
+
+            const handleImageChange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onloadend = () => {
+                        setTempProfile(prev => ({ ...prev, avatar: reader.result }));
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+
+            return (
+                <div class="md:ml-72 min-h-screen p-8 lg:p-12 pt-24 animate-fade-in">
+                    <TopAppBar />
+                    <div class="max-w-5xl mx-auto pb-24">
+                        <header class="mb-12 flex justify-between items-end">
+                            <div>
+                            </div>
+                        </header>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+                            <div class="lg:col-span-8 space-y-8">
+                                <section class="bg-white rounded-[2rem] p-10 shadow-sm border border-primary/5 relative overflow-hidden transition-all duration-500">
+                                        <div class="flex flex-col md:flex-row items-center md:items-start gap-10 relative z-10">
+                                            <div class="relative group">
+                                                <div class="w-40 h-40 rounded-full p-1 bg-gradient-to-tr from-secondary to-primary shadow-xl overflow-hidden relative">
+                                                    <img 
+                                                        class="w-full h-full object-cover rounded-full border-4 border-white transition-all duration-500 group-hover:scale-105" 
+                                                        src={isEditing ? tempProfile.avatar : profile.avatar}
+                                                    />
+                                                    {isEditing && (
+                                                        <label class="absolute inset-0 flex flex-col items-center justify-center bg-black/40 text-white opacity-0 group-hover:opacity-100 transition-all duration-300 cursor-pointer backdrop-blur-[2px]">
+                                                            <span class="material-symbols-outlined text-3xl mb-1">photo_camera</span>
+                                                            <span class="text-[10px] font-bold uppercase tracking-wider">Change Photo</span>
+                                                            <input 
+                                                                type="file" 
+                                                                accept="image/png, image/jpeg, image/jpg"
+                                                                class="hidden"
+                                                                onChange={handleImageChange}
+                                                            />
+                                                        </label>
+                                                    )}
+                                                </div>
+                                            </div>
+
+                                            <div class="flex-1 text-center md:text-left">
+                                                {isEditing ? (
+                                                    <div class="space-y-4 animate-fade-in">
+                                                        <div class="space-y-1">
+                                                            <label class="text-[10px] font-bold uppercase tracking-widest text-secondary">Full Name</label>
+                                                            <input 
+                                                                type="text" 
+                                                                class="w-full bg-coffee-light/20 border-primary/10 rounded-xl px-4 py-2 focus:ring-primary text-xl font-headline font-bold text-primary"
+                                                                value={tempProfile.name}
+                                                                onChange={(e) => setTempProfile({...tempProfile, name: e.target.value})}
+                                                            />
+                                                        </div>
+                                                        <div class="space-y-1">
+                                                            <label class="text-[10px] font-bold uppercase tracking-widest text-secondary">Phone Number</label>
+                                                            <input 
+                                                                type="tel" 
+                                                                class="w-full bg-coffee-light/20 border-primary/10 rounded-xl px-4 py-2 focus:ring-primary text-sm text-primary"
+                                                                value={tempProfile.phone}
+                                                                onChange={(e) => setTempProfile({...tempProfile, phone: e.target.value})}
+                                                            />
+                                                        </div>
+                                                        <div class="space-y-1">
+                                                            <label class="text-[10px] font-bold uppercase tracking-widest text-secondary">Short Bio</label>
+                                                            <textarea 
+                                                                rows="3"
+                                                                class="w-full bg-coffee-light/20 border-primary/10 rounded-xl px-4 py-2 focus:ring-primary text-sm text-primary/70 italic"
+                                                                value={tempProfile.bio}
+                                                                onChange={(e) => setTempProfile({...tempProfile, bio: e.target.value})}
+                                                            />
+                                                        </div>
+                                                        <div class="flex gap-3 pt-2">
+                                                            <button 
+                                                                onClick={handleSave}
+                                                                class="px-6 py-2 bg-primary text-white font-bold text-xs rounded-full shadow-lg hover:bg-secondary transition-all"
+                                                            >
+                                                                Save Changes
+                                                            </button>
+                                                            <button 
+                                                                onClick={() => { setIsEditing(false); setTempProfile({...profile}); }}
+                                                                class="px-6 py-2 border border-primary/10 text-primary/40 font-bold text-xs rounded-full hover:bg-primary/5 transition-all"
+                                                            >
+                                                                Cancel
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                ) : (
+                                                    <div class="animate-fade-in">
+                                                        <h3 class="text-4xl font-black font-headline text-primary mb-1">{profile.name}</h3>
+                                                        <p class="text-stone-500 font-medium mb-6">Gold Member • 450 Points</p>
+                                                        <p class="text-primary/70 italic text-sm mb-8 leading-relaxed max-w-md">{profile.bio}</p>
+                                                        
+                                                        <div class="bg-coffee-cream/40 p-8 rounded-3xl border border-primary/5">
+                                                            <div class="flex justify-between mb-3">
+                                                                <span class="text-[10px] font-bold text-primary uppercase tracking-[0.2em]">Free Drink Progress</span>
+                                                                <span class="text-[10px] font-bold text-secondary uppercase tracking-[0.2em]">8/10 Cups</span>
+                                                            </div>
+                                                            <div class="w-full h-2.5 bg-white rounded-full overflow-hidden flex gap-0.5">
+                                                                {[1,2,3,4,5,6,7,8].map(i => <div key={i} class="flex-1 bg-secondary"></div>)}
+                                                                {[9,10].map(i => <div key={i} class="flex-1 bg-primary/5"></div>)}
+                                                            </div>
+                                                            <p class="mt-4 text-[11px] text-primary/40 font-medium italic">Just 2 more orders for your next free signature brew!</p>
+                                                        </div>
+
+                                                        <button 
+                                                            onClick={() => setIsEditing(true)}
+                                                            class="mt-8 flex items-center gap-2 px-6 py-3 bg-primary text-white font-bold text-sm rounded-full shadow-md hover:bg-secondary hover:shadow-lg transition-all duration-300 transform hover:-translate-y-0.5 group"
+                                                        >
+                                                            <span class="material-symbols-outlined text-lg group-hover:rotate-12 transition-transform">edit</span>
+                                                            Edit Profile
+                                                        </button>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </section>
+
+                                <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div class="bg-white p-8 rounded-[2rem] border border-primary/5 transition-all">
+                                        <div class="flex items-center gap-4 mb-4">
+                                            <div class="w-10 h-10 bg-primary/5 rounded-full flex items-center justify-center text-secondary">
+                                                <span class="material-symbols-outlined">mail</span>
+                                            </div>
+                                            <h4 class="font-bold text-sm">Contact Info</h4>
+                                        </div>
+                                        {isEditing ? (
+                                            <div class="space-y-4 animate-fade-in">
+                                                <input 
+                                                    type="email" 
+                                                    class="w-full bg-coffee-light/10 border-primary/5 rounded-lg px-3 py-1.5 text-xs focus:ring-primary text-primary"
+                                                    value={tempProfile.email}
+                                                    onChange={(e) => setTempProfile({...tempProfile, email: e.target.value})}
+                                                />
+                                                <input 
+                                                    type="tel" 
+                                                    class="w-full bg-coffee-light/10 border-primary/5 rounded-lg px-3 py-1.5 text-xs focus:ring-primary text-primary"
+                                                    value={tempProfile.phone}
+                                                    onChange={(e) => setTempProfile({...tempProfile, phone: e.target.value})}
+                                                />
+                                            </div>
+                                        ) : (
+                                            <div class="animate-fade-in">
+                                                <p class="text-sm text-primary/60">{profile.email}</p>
+                                                <p class="text-sm text-primary/60 mt-1">{profile.phone}</p>
+                                            </div>
+                                        )}
+                                    </div>
+                                    <div class="bg-white p-8 rounded-[2rem] border border-primary/5">
+                                        <div class="flex items-center gap-4 mb-4">
+                                            <div class="w-10 h-10 bg-primary/5 rounded-full flex items-center justify-center text-secondary">
+                                                <span class="material-symbols-outlined">location_on</span>
+                                            </div>
+                                            <h4 class="font-bold text-sm">Favorite Spot</h4>
+                                        </div>
+                                        <p class="text-sm text-primary/60">Downtown Roastery</p>
+                                        <p class="text-sm text-primary/60 mt-1">124 Brew Street</p>
+                                    </div>
+                                </section>
+                            </div>
+                            
+                            <aside class="lg:col-span-4 space-y-6">
+                                <div class="bg-primary text-white rounded-[2rem] p-10 shadow-xl relative overflow-hidden">
+                                    <div class="relative z-10">
+                                        <h4 class="text-2xl font-black font-headline mb-4">Coffee Club</h4>
+                                        <p class="text-white/60 text-sm leading-relaxed mb-8">You're in the top 5% of local tasters this month!</p>
+                                        <button class="w-full py-4 bg-white text-primary font-bold rounded-2xl hover:bg-secondary hover:text-white transition-all">View Leaderboard</button>
+                                    </div>
+                                    <div class="absolute -right-4 -bottom-4 opacity-10 rotate-12">
+                                        <span class="material-symbols-outlined text-[12rem]">loyalty</span>
+                                    </div>
+                                </div>
+
+                                <div class="bg-white rounded-[2rem] p-8 border border-primary/5">
+                                    <h4 class="text-lg font-bold font-headline mb-6">Preferences</h4>
+                                    <div class="space-y-2">
+                                        {[
+                                            { icon: 'notifications', label: 'Push Notifications' },
+                                            { icon: 'history', label: 'Order History' },
+                                            { icon: 'credit_card', label: 'Payment Methods' },
+                                            { icon: 'shield', label: 'Privacy & Security' }
+                                        ].map((item, i) => (
+                                            <button key={i} class="w-full flex items-center justify-between p-4 hover:bg-primary/5 rounded-2xl transition-colors">
+                                                <div class="flex items-center gap-4">
+                                                    <span class="material-symbols-outlined text-primary/40 text-lg">{item.icon}</span>
+                                                    <span class="font-medium text-sm text-primary/80">{item.label}</span>
+                                                </div>
+                                                <span class="material-symbols-outlined text-primary/20">chevron_right</span>
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            </aside>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const MenuPage = () => {
+            const navigate = useNavigate();
+            const [searchQuery, setSearchQuery] = useState("");
+
+            const filteredItems = useMemo(() => {
+                return MENU_DATA.filter(item => 
+                    item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                    item.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                    item.desc.toLowerCase().includes(searchQuery.toLowerCase())
+                );
+            }, [searchQuery]);
+
+            const placeOrder = (item) => {
+                const newOrder = {
+                    id: Math.random().toString(36).substr(2, 9),
+                    name: item.name,
+                    price: item.price,
+                    quantity: 1,
+                    timestamp: new Date().toLocaleString(),
+                    status: "Preparing"
+                };
+                const orders = JSON.parse(localStorage.getItem('coffee_orders') || '[]');
+                localStorage.setItem('coffee_orders', JSON.stringify([newOrder, ...orders]));
+                alert(`Order placed: ${item.name} ☕`);
+            };
+
+            return (
+                <div class="md:ml-72 min-h-screen bg-background pb-32 animate-fade-in flex flex-col">
+                    <TopAppBar />
+                    
+                    {/* Sticky Search Header */}
+                    <div class="pt-32 px-6 md:px-10 max-w-7xl mx-auto w-full sticky top-0 bg-background/80 backdrop-blur-md z-30 pb-6 border-b border-primary/5">
+                        <div class="relative max-w-2xl mx-auto">
+                            <span class="material-symbols-outlined absolute left-5 top-1/2 -translate-y-1/2 text-primary/40">search</span>
+                            <input 
+                                type="text"
+                                placeholder="Search coffee, snacks, desserts..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                class="w-full pl-14 pr-6 py-5 bg-white border-2 border-primary/5 rounded-full focus:ring-2 focus:ring-secondary/20 focus:border-secondary outline-none text-primary font-medium shadow-sm transition-all"
+                            />
+                        </div>
+                    </div>
+
+                    <div class="px-6 md:px-10 max-w-7xl mx-auto w-full mt-10">
+                        {filteredItems.length === 0 ? (
+                            <div class="py-20 text-center">
+                                <span class="material-symbols-outlined text-6xl text-primary/10 mb-4">search_off</span>
+                                <p class="text-primary/40 font-bold text-xl font-headline">No items found matching "{searchQuery}"</p>
+                            </div>
+                        ) : (
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                                {filteredItems.map((item) => (
+                                    <div key={item.id} class="group bg-white rounded-3xl overflow-hidden border border-primary/5 hover:shadow-2xl transition-all duration-500 flex flex-col transform hover:-translate-y-1">
+                                        <div class="aspect-[16/10] overflow-hidden relative">
+                                            <img src={item.img} class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"/>
+                                            <div class="absolute top-4 left-4">
+                                                <span class="px-3 py-1 bg-white/90 backdrop-blur text-[10px] font-bold uppercase tracking-widest text-secondary rounded-full border border-primary/5 shadow-sm">
+                                                    {item.category}
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div class="p-8 flex-1 flex flex-col">
+                                            <h4 class="font-headline font-bold text-2xl text-primary mb-2 group-hover:text-secondary transition-colors">{item.name}</h4>
+                                            <p class="text-primary/60 text-sm mb-6 line-clamp-2 leading-relaxed">{item.desc}</p>
+                                            <div class="mt-auto flex justify-between items-center pt-6 border-t border-primary/5">
+                                                <span class="text-2xl font-headline font-bold text-primary">${item.price.toFixed(2)}</span>
+                                                <button 
+                                                    onClick={() => placeOrder(item)}
+                                                    class="px-8 py-3.5 bg-primary text-white font-bold text-xs rounded-full hover:bg-secondary transition-all transform active:scale-95 shadow-lg shadow-primary/10"
+                                                >
+                                                    Order Now
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        const OrderPage = () => {
+            const navigate = useNavigate();
+            const [activeCategory, setActiveCategory] = useState('Coffee');
+            const [selectedProduct, setSelectedProduct] = useState(null);
+            const [showSuccess, setShowSuccess] = useState(false);
+
+            // Modal Selection States
+            const [size, setSize] = useState('Medium');
+            const [quantity, setQuantity] = useState(1);
+
+            const categories = ['Coffee', 'Cold Drinks', 'Snacks', 'Desserts'];
+            const filteredProducts = MENU_DATA.filter(item => item.category === activeCategory);
+
+            const placeOrder = (product, options) => {
+                const finalPrice = (product.price + (options.size === 'Large' ? 1.5 : options.size === 'Small' ? -0.5 : 0)) * options.quantity;
+                const newOrder = {
+                    id: Math.random().toString(36).substr(2, 9),
+                    name: `${product.name} (${options.size})`,
+                    price: finalPrice,
+                    quantity: options.quantity,
+                    timestamp: new Date().toLocaleString(),
+                    status: "Preparing"
+                };
+                
+                const existing = JSON.parse(localStorage.getItem('coffee_orders') || '[]');
+                localStorage.setItem('coffee_orders', JSON.stringify([newOrder, ...existing]));
+                
+                setSelectedProduct(null);
+                setQuantity(1);
+                setShowSuccess(true);
+                setTimeout(() => setShowSuccess(false), 3000);
+            };
+
+            return (
+                <div class="md:ml-72 min-h-screen bg-background relative animate-fade-in">
+                    {/* Top Nav */}
+                    <nav class="sticky top-0 z-40 bg-background/80 backdrop-blur-md px-6 py-6 flex justify-between items-center">
+                        <button onClick={() => navigate('/')} class="p-2 -ml-2 hover:bg-primary/5 rounded-full transition-colors">
+                            <span class="material-symbols-outlined">arrow_back</span>
+                        </button>
+                        <h1 class="font-headline font-bold text-2xl tracking-tight text-primary">Order <span class="text-secondary">Menu</span></h1>
+                        <div class="w-10"></div>
+                    </nav>
+
+                    {/* Success Toast */}
+                    {showSuccess && (
+                        <div class="fixed top-6 left-1/2 -translate-x-1/2 z-[60] bg-primary text-white px-8 py-4 rounded-full shadow-2xl animate-slide-up flex items-center gap-3">
+                            <span class="material-symbols-outlined">check_circle</span>
+                            <span class="font-bold">Order placed successfully ☕</span>
+                        </div>
+                    )}
+
+                    {/* Category Scroll */}
+                    <div class="px-6 py-4 flex gap-3 overflow-x-auto no-scrollbar scroll-smooth sticky top-20 bg-background/80 backdrop-blur-sm z-30">
+                        {categories.map(cat => (
+                            <button 
+                                key={cat}
+                                onClick={() => setActiveCategory(cat)}
+                                class={`px-6 py-2 rounded-full whitespace-nowrap text-sm font-bold transition-all ${activeCategory === cat ? 'bg-primary text-white shadow-lg' : 'bg-primary/5 text-primary/60 hover:bg-primary/10'}`}
+                            >
+                                {cat}
+                            </button>
+                        ))}
+                    </div>
+
+                    {/* Product Grid */}
+                    <div class="px-6 py-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl">
+                        {filteredProducts.map(product => (
+                            <div 
+                                key={product.id} 
+                                onClick={() => setSelectedProduct(product)}
+                                class="bg-white rounded-3xl p-4 shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer group transform hover:-translate-y-1"
+                            >
+                                <div class="aspect-square rounded-2xl overflow-hidden mb-4">
+                                    <img src={product.img} class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                                </div>
+                                <div class="px-2">
+                                    <h4 class="font-headline font-bold text-lg text-primary">{product.name}</h4>
+                                    <p class="text-xs text-primary/40 line-clamp-1 mb-4">{product.desc}</p>
+                                    <div class="flex justify-between items-center">
+                                        <span class="font-headline font-bold text-secondary text-xl">${product.price.toFixed(2)}</span>
+                                        <button class="px-5 py-2.5 bg-primary text-white font-bold text-xs rounded-full shadow-lg hover:bg-secondary transition-all transform active:scale-95">
+                                            Order Now
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* Product Detail Modal */}
+                    {selectedProduct && (
+                        <div class="fixed inset-0 z-50 flex items-end md:items-center justify-center p-0 md:p-6 bg-primary/20 backdrop-blur-sm animate-fade-in" onClick={() => setSelectedProduct(null)}>
+                            <div 
+                                class="bg-white w-full max-w-lg rounded-t-[3rem] md:rounded-[3rem] p-8 space-y-8 animate-slide-up"
+                                onClick={e => e.stopPropagation()}
+                            >
+                                <div class="w-12 h-1.5 bg-primary/10 rounded-full mx-auto md:hidden -mt-4 mb-4"></div>
+                                <div class="aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl">
+                                    <img src={selectedProduct.img} class="w-full h-full object-cover" />
+                                </div>
+                                <div>
+                                    <div class="flex justify-between items-start mb-2">
+                                        <h3 class="font-headline font-bold text-3xl text-primary">{selectedProduct.name}</h3>
+                                        <span class="font-headline font-bold text-2xl text-secondary">${((selectedProduct.price + (size === 'Large' ? 1.5 : size === 'Small' ? -0.5 : 0)) * quantity).toFixed(2)}</span>
+                                    </div>
+                                    <p class="text-primary/60 text-sm leading-relaxed">{selectedProduct.desc}</p>
+                                </div>
+
+                                <div class="space-y-4">
+                                    <h5 class="text-xs font-bold uppercase tracking-widest text-primary/40">Select Size</h5>
+                                    <div class="flex gap-4">
+                                        {['Small', 'Medium', 'Large'].map(s => (
+                                            <button 
+                                                key={s}
+                                                onClick={() => setSize(s)}
+                                                class={`flex-1 py-3 rounded-2xl text-sm font-bold border-2 transition-all ${size === s ? 'border-primary bg-primary/5 text-primary' : 'border-primary/5 text-primary/40'}`}
+                                            >
+                                                {s}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between gap-6">
+                                    <div class="flex items-center bg-primary/5 rounded-2xl p-1">
+                                        <button onClick={() => setQuantity(Math.max(1, quantity - 1))} class="w-12 h-12 flex items-center justify-center text-primary/60 hover:text-primary"><span class="material-symbols-outlined">remove</span></button>
+                                        <span class="w-8 text-center font-bold text-primary">{quantity}</span>
+                                        <button onClick={() => setQuantity(quantity + 1)} class="w-12 h-12 flex items-center justify-center text-primary/60 hover:text-primary"><span class="material-symbols-outlined">add</span></button>
+                                    </div>
+                                    <button 
+                                        onClick={() => placeOrder(selectedProduct, { size, quantity })}
+                                        class="flex-1 py-4 bg-primary text-white font-headline font-bold rounded-2xl shadow-xl hover:bg-secondary transition-all transform active:scale-95"
+                                    >
+                                        Order Now
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const App = () => {
+            return (
+                <MemoryRouter>
+                    <SideNavBar />
+                    <Routes>
+                        <Route path="/" element={<HomePage />} />
+                        <Route path="/map" element={<MapPage />} />
+                        <Route path="/bookings" element={<BookingsPage />} />
+                        <Route path="/profile" element={<ProfilePage />} />
+                        <Route path="/order" element={<OrderPage />} />
+                        <Route path="/menu" element={<MenuPage />} />
+                    </Routes>
+                    <MobileNav />
+                    
+                    {/* Global Decoration */}
+                    <div class="fixed top-[-10%] right-[-10%] w-[500px] h-[500px] bg-secondary/5 rounded-full blur-[120px] -z-10"></div>
+                    <div class="fixed bottom-[-10%] md:left-64 w-[400px] h-[400px] bg-primary/5 rounded-full blur-[100px] -z-10"></div>
+                </MemoryRouter>
+            );
+        };
+
+        const container = document.getElementById('root');
+        const root = createRoot(container);
+        root.render(<App />);
+    </script>
+</body>
+</html>
